@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CraftConnect – Find Custom Artists & Makers</title>
+  <meta name="description" content="Discover artists for hand‑painted tees, custom dresses, dupattas & more. Post your custom request, compare quotes, and support local creators." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0f19; --panel:#101626; --muted:#7781a4; --text:#e6ebff; --accent:#7c5cff; --accent-2:#00d4ff; --success:#22c55e; --danger:#ef4444;
+      --glass: rgba(255,255,255,0.06);
+      --card:#0e1422; --chip:#121a2c; --border: rgba(255,255,255,0.08);
+      --shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--text); background: radial-gradient(1200px 800px at 10% -10%, rgba(124,92,255,0.15), transparent 60%), radial-gradient(1000px 600px at 90% 10%, rgba(0,212,255,0.12), transparent 55%), var(--bg);}
+
+    a{color:inherit; text-decoration:none}
+    button{font:inherit}
+
+    .container{max-width:1200px; margin:0 auto; padding:20px}
+
+    /* Header */
+    header{position:sticky; top:0; z-index:50; backdrop-filter:saturate(180%) blur(10px); background:linear-gradient(to bottom, rgba(11,15,25,0.85), rgba(11,15,25,0.35)); border-bottom:1px solid var(--border)}
+    .nav{display:flex; align-items:center; justify-content:space-between}
+    .logo{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:0.2px}
+    .logo-badge{width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg, var(--accent), var(--accent-2)); display:grid; place-items:center; color:white; font-weight:800; box-shadow:var(--shadow)}
+    .nav-actions{display:flex; gap:10px}
+
+    .btn{padding:10px 14px; border-radius:12px; background:var(--glass); border:1px solid var(--border); color:var(--text); cursor:pointer; transition:transform .05s ease, background .2s ease, border .2s ease}
+    .btn:hover{background:rgba(255,255,255,0.08)}
+    .btn.primary{background:linear-gradient(135deg, var(--accent), var(--accent-2)); border:0; color:#0b0f19; font-weight:700}
+    .btn.primary:hover{filter:brightness(1.05)}
+
+    /* Hero */
+    .hero{display:grid; grid-template-columns:1.2fr 0.8fr; gap:24px; align-items:center; padding:40px 0}
+    .headline{font-size:clamp(28px, 3.6vw, 46px); font-weight:800; line-height:1.07; margin:10px 0}
+    .sub{color:var(--muted); max-width:64ch}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); border:1px solid var(--border); border-radius:20px; padding:18px; display:grid; gap:14px}
+    .chip{display:inline-flex; gap:8px; align-items:center; background:var(--chip); border:1px solid var(--border); padding:6px 10px; border-radius:999px; color:#c9d4ff; font-weight:600; font-size:12px}
+
+    .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:10px}
+    .stat{background:var(--card); border:1px solid var(--border); padding:14px; border-radius:16px}
+    .stat h3{margin:0; font-size:22px}
+    .stat p{margin:2px 0 0; color:var(--muted); font-size:12px}
+
+    /* Controls */
+    .controls{display:grid; grid-template-columns:1fr 1fr 1fr 150px; gap:10px; margin:24px 0}
+    .input, select{width:100%; padding:12px 12px; border-radius:12px; border:1px solid var(--border); background:var(--chip); color:var(--text)}
+
+    /* Grid */
+    .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)); border:1px solid var(--border); border-radius:20px; overflow:hidden; display:flex; flex-direction:column; min-height:360px}
+    .thumb{height:180px; background-size:cover; background-position:center}
+    .card-body{padding:14px; display:grid; gap:10px; flex:1}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .tags{display:flex; gap:8px; flex-wrap:wrap}
+    .tag{background:var(--chip); border:1px solid var(--border); padding:4px 8px; border-radius:999px; color:#cfd7ff; font-size:12px}
+    .rating{font-weight:700}
+    .socials{display:flex; gap:10px}
+    .socials a{background:var(--chip); border:1px solid var(--border); padding:8px 10px; border-radius:10px; font-size:12px}
+
+    /* Modal */
+    .modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center; z-index:100}
+    .modal{width:min(720px, 92vw); background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:18px; box-shadow:var(--shadow)}
+    .modal h3{margin:0 0 8px 0}
+    .modal .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .modal .actions{display:flex; gap:10px; justify-content:flex-end; margin-top:12px}
+    textarea{min-height:120px; resize:vertical}
+
+    /* Toast */
+    .toast{position:fixed; bottom:20px; right:20px; background:#0f172a; border:1px solid var(--border); padding:12px 14px; border-radius:12px; display:none}
+
+    /* How it works */
+    .hiw{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:36px 0}
+    .hiw .step{background:var(--card); border:1px solid var(--border); padding:16px; border-radius:16px}
+
+    /* Footer */
+    footer{margin:36px 0 10px; color:var(--muted); text-align:center}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .hero{grid-template-columns:1fr}
+      .grid{grid-template-columns:repeat(2, 1fr)}
+      .controls{grid-template-columns:1fr 1fr;}
+      .modal .grid-2{grid-template-columns:1fr}
+    }
+    @media (max-width: 620px){
+      .grid{grid-template-columns:1fr}
+      .controls{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">
+        <div class="logo-badge">CC</div>
+        <div>CraftConnect</div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn" id="openRequest">Post a Request</button>
+        <button class="btn primary" id="ctaBrowse">Browse Artists</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="chip">✨ Custom • Handmade • Local</span>
+        <h1 class="headline">Find the perfect artist for <em style="font-style:normal; background:linear-gradient(135deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent">hand‑painted tees, dresses, dupattas</em> & more</h1>
+        <p class="sub">A marketplace that connects customers with creators who do bespoke, hand‑crafted customization. Discover portfolios, compare quotes, and bring your idea to life—safely and easily.</p>
+        <div class="stats">
+          <div class="stat"><h3 id="stat-creators">120+</h3><p>Verified creators</p></div>
+          <div class="stat"><h3 id="stat-requests">450+</h3><p>Custom requests matched</p></div>
+          <div class="stat"><h3>4.8★</h3><p>Average rating</p></div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="row">
+          <input id="q" class="input" placeholder="Search e.g. 'hand‑painted denim', 'kalamkari dupatta'" />
+          <button class="btn primary" id="searchBtn">Search</button>
+        </div>
+        <div class="controls">
+          <select id="category">
+            <option value="all">All categories</option>
+            <option>Hand‑painted T‑shirt</option>
+            <option>Custom Dress</option>
+            <option>Dupatta & Stoles</option>
+            <option>Footwear</option>
+            <option>Tote & Accessories</option>
+            <option>Gift & Decor</option>
+          </select>
+          <input id="location" class="input" placeholder="Location (city)" />
+          <select id="sortBy">
+            <option value="rating">Sort: Top rated</option>
+            <option value="new">Sort: Newest</option>
+            <option value="priceAsc">Budget: Low to High</option>
+            <option value="priceDesc">Budget: High to Low</option>
+          </select>
+          <button class="btn" id="resetBtn">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="row" style="margin: 6px 0 14px">
+        <h2 style="margin:0">Featured Creators</h2>
+        <div class="row" style="gap:8px">
+          <span class="tag">Verified</span>
+          <span class="tag">Open to orders</span>
+          <span class="tag">Deliver PAN‑India</span>
+        </div>
+      </div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section class="hiw">
+      <div class="step">
+        <h3>1) Post your idea</h3>
+        <p class="sub">Describe what you want—style, colors, deadline, budget range. Attach references.</p>
+      </div>
+      <div class="step">
+        <h3>2) Get quotes</h3>
+        <p class="sub">Verified artists near you (or nationwide) send quotes. Check ratings & portfolios.</p>
+      </div>
+      <div class="step">
+        <h3>3) Safe checkout</h3>
+        <p class="sub">Pay securely with milestone protection. Track progress and delivery.</p>
+      </div>
+    </section>
+
+    <footer>
+      Built for Ideathon 2K25 • CraftConnect prototype (front‑end only). Add your own backend/APIs later.
+    </footer>
+  </main>
+
+  <!-- Modal: Request Quote / Post Request -->
+  <div id="backdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="modalTitle">Post a Custom Request</h3>
+      <p class="sub" id="modalSub">Tell us about your customization. We'll share it with suitable creators.</p>
+      <div class="grid-2">
+        <div>
+          <label>What do you want made?</label>
+          <input id="reqTitle" class="input" placeholder="e.g., Hand‑painted dupatta with lotus motif" />
+        </div>
+        <div>
+          <label>Budget (INR)</label>
+          <input id="reqBudget" type="number" class="input" placeholder="e.g., 2000" />
+        </div>
+        <div>
+          <label>Preferred deadline</label>
+          <input id="reqDeadline" type="date" class="input" />
+        </div>
+        <div>
+          <label>City</label>
+          <input id="reqCity" class="input" placeholder="e.g., Lucknow" />
+        </div>
+        <div style="grid-column:1/-1">
+          <label>Details</label>
+          <textarea id="reqDetails" class="input" placeholder="Share size, colors, design references, fabric, etc."></textarea>
+        </div>
+        <div style="grid-column:1/-1">
+          <label>Refer a creator (optional)</label>
+          <input id="reqCreator" class="input" placeholder="If you liked a specific creator, mention their name" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="closeModal">Cancel</button>
+        <button class="btn primary" id="submitReq">Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // --- Mock data (Replace with API later) ---
+    const creators = [
+      {
+        id: 'a1',
+        name: 'Brush & Bloom Studio',
+        city: 'Lucknow',
+        category: 'Dupatta & Stoles',
+        minPrice: 1200,
+        rating: 4.9,
+        followers: 5400,
+        featured: true,
+        thumb: 'https://images.unsplash.com/photo-1613553507747-5f8d62a9d1d0?q=80&w=1400&auto=format&fit=crop',
+        tags: ['Kalamkari', 'Floral', 'Hand‑wash safe'],
+        socials: { ig: 'https://instagram.com/', fb: 'https://facebook.com/' }
+      },
+      {
+        id: 'a2',
+        name: 'Denim Doodles',
+        city: 'Pune',
+        category: 'Hand‑painted T‑shirt',
+        minPrice: 899,
+        rating: 4.7,
+        followers: 3200,
+        featured: true,
+        thumb: 'https://images.unsplash.com/photo-1520975922284-8b456906c813?q=80&w=1400&auto=format&fit=crop',
+        tags: ['Anime', 'Minimal', 'Acrylic'],
+        socials: { ig: 'https://instagram.com/', fb: 'https://facebook.com/' }
+      },
+      {
+        id: 'a3',
+        name: 'Thread & Tints',
+        city: 'Delhi',
+        category: 'Custom Dress',
+        minPrice: 2500,
+        rating: 4.8,
+        followers: 8800,
+        featured: true,
+        thumb: 'https://images.unsplash.com/photo-1520975925312-6b33de9d2a56?q=80&w=1400&auto=format&fit=crop',
+        tags: ['Bridal', 'Hand‑embroidery', 'Block print'],
+        socials: { ig: 'https://instagram.com/', fb: 'https://facebook.com/' }
+      },
+      {
+        id: 'a4',
+        name: 'Tote Tales',
+        city: 'Hyderabad',
+        category: 'Tote & Accessories',
+        minPrice: 650,
+        rating: 4.6,
+        followers: 1900,
+        featured: false,
+        thumb: 'https://images.unsplash.com/photo-1582582494700-66a38bd61eaa?q=80&w=1400&auto=format&fit=crop',
+        tags: ['Eco friendly', 'Fabric paint'],
+        socials: { ig: 'https://instagram.com/', fb: 'https://facebook.com/' }
+      },
+      {
+        id: 'a5',
+        name: 'Sole Stories',
+        city: 'Jaipur',
+        category: 'Footwear',
+        minPrice: 1200,
+        rating: 4.5,
+        followers: 2700,
+        featured: false,
+        thumb: 'https://images.unsplash.com/photo-1520975921968-8c2537d3a1dc?q=80&w=1400&auto=format&fit=crop',
+        tags: ['Jutti', 'Hand‑painted'],
+        socials: { ig: 'https://instagram.com/', fb: 'https://facebook.com/' }
+      },
+      {
+        id: 'a6',
+        name: 'Gift Lab',
+        city: 'Bengaluru',
+        category: 'Gift & Decor',
+        minPrice: 500,
+        rating: 4.4,
+        followers: 4100,
+        featured: false,
+        thumb: 'https://images.unsplash.com/photo-1557531430-c2f9930d0ada?q=80&w=1400&auto=format&fit=crop',
+        tags: ['Name plates', 'Portraits'],
+        socials: { ig: 'https://instagram.com/', fb: 'https://facebook.com/' }
+      }
+    ];
+
+    // Persist sample request count in localStorage to simulate growth
+    const requestsKey = 'cc_requests_count';
+    const defaultReqs = 452;
+    if (!localStorage.getItem(requestsKey)) localStorage.setItem(requestsKey, defaultReqs);
+
+    // --- DOM helpers ---
+    const $ = sel => document.querySelector(sel);
+    const grid = $('#grid');
+    const toast = $('#toast');
+
+    function showToast(msg){
+      toast.textContent = msg; toast.style.display='block';
+      setTimeout(()=> toast.style.display='none', 2800);
+    }
+
+    function creatorCard(c){
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <div class="thumb" style="background-image:url('${c.thumb}')"></div>
+        <div class="card-body">
+          <div class="row"><h3 style="margin:0; font-size:18px">${c.name}</h3><span class="rating">${c.rating.toFixed(1)}★</span></div>
+          <div class="row" style="color:var(--muted); font-size:14px"><span>${c.city}</span><span>From ₹${c.minPrice}</span></div>
+          <div class="tags">${c.tags.map(t=>`<span class='tag'>${t}</span>`).join('')}</div>
+          <div class="row">
+            <div class="socials">
+              <a href="${c.socials.ig}" target="_blank" rel="noopener">Instagram</a>
+              <a href="${c.socials.fb}" target="_blank" rel="noopener">Facebook</a>
+            </div>
+            <button class="btn" data-quote="${c.id}">Request quote</button>
+          </div>
+        </div>`;
+      return div;
+    }
+
+    function render(list){
+      grid.innerHTML = '';
+      list.forEach(c => grid.appendChild(creatorCard(c)));
+      // Attach quote handlers
+      grid.querySelectorAll('[data-quote]').forEach(btn => {
+        btn.addEventListener('click', (e)=> openModal(e.currentTarget.getAttribute('data-quote')));
+      });
+    }
+
+    // --- Filters ---
+    function applyFilters(){
+      const q = $('#q').value.trim().toLowerCase();
+      const cat = $('#category').value;
+      const loc = $('#location').value.trim().toLowerCase();
+      const sort = $('#sortBy').value;
+
+      let list = creators.filter(c =>
+        (cat==='all' || c.category===cat) &&
+        (!loc || c.city.toLowerCase().includes(loc)) &&
+        (!q || c.name.toLowerCase().includes(q) || c.tags.some(t=>t.toLowerCase().includes(q)) || c.category.toLowerCase().includes(q))
+      );
+
+      switch(sort){
+        case 'rating': list.sort((a,b)=> b.rating - a.rating); break;
+        case 'new': list = [...list].reverse(); break;
+        case 'priceAsc': list.sort((a,b)=> a.minPrice - b.minPrice); break;
+        case 'priceDesc': list.sort((a,b)=> b.minPrice - a.minPrice); break;
+      }
+
+      render(list);
+      if(!list.length) showToast('No results. Try another search or reset filters.');
+    }
+
+    // --- Modal logic ---
+    const backdrop = $('#backdrop');
+    const openRequest = $('#openRequest');
+    const ctaBrowse = $('#ctaBrowse');
+    const closeModalBtn = $('#closeModal');
+    const submitReqBtn = $('#submitReq');
+
+    function openModal(creatorId){
+      backdrop.style.display='flex';
+      const c = creators.find(x=>x.id===creatorId);
+      if(c){
+        $('#modalTitle').textContent = `Request a quote: ${c.name}`;
+        $('#modalSub').textContent = `Your request will be shared with ${c.name} and similar creators.`;
+        $('#reqCreator').value = c.name;
+      } else {
+        $('#modalTitle').textContent = 'Post a Custom Request';
+        $('#modalSub').textContent = 'Tell us about your customization. We\'ll share it with suitable creators.';
+        $('#reqCreator').value = '';
+      }
+    }
+    function closeModal(){ backdrop.style.display='none'; }
+
+    openRequest.addEventListener('click', ()=> openModal());
+    ctaBrowse.addEventListener('click', ()=> document.getElementById('grid').scrollIntoView({behavior:'smooth'}));
+    closeModalBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) closeModal(); });
+
+    submitReqBtn.addEventListener('click', ()=>{
+      const payload = {
+        title: $('#reqTitle').value,
+        budget: $('#reqBudget').value,
+        deadline: $('#reqDeadline').value,
+        city: $('#reqCity').value,
+        details: $('#reqDetails').value,
+        preferredCreator: $('#reqCreator').value
+      };
+      // Simulate submit (store locally)
+      const saved = JSON.parse(localStorage.getItem('cc_requests')||'[]');
+      saved.push({ ...payload, id: Date.now() });
+      localStorage.setItem('cc_requests', JSON.stringify(saved));
+
+      // Increment stat
+      const num = parseInt(localStorage.getItem(requestsKey)||defaultReqs,10) + 1;
+      localStorage.setItem(requestsKey, String(num));
+      document.getElementById('stat-requests').textContent = num + '+';
+
+      showToast('Request submitted! Creators will respond with quotes.');
+      closeModal();
+      // Reset form
+      ['reqTitle','reqBudget','reqDeadline','reqCity','reqDetails','reqCreator'].forEach(id=> document.getElementById(id).value='');
+    });
+
+    // --- Search controls ---
+    document.getElementById('searchBtn').addEventListener('click', applyFilters);
+    ['q','category','location','sortBy'].forEach(id=> document.getElementById(id).addEventListener('change', applyFilters));
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      ['q','location'].forEach(id=> document.getElementById(id).value='');
+      document.getElementById('category').value='all';
+      document.getElementById('sortBy').value='rating';
+      applyFilters();
+    });
+
+    // Initial render
+    render(creators);
+    document.getElementById('stat-requests').textContent = localStorage.getItem(requestsKey) + '+';
+  </script>
+</body>
+</html>
